@@ -33,6 +33,24 @@ def contributors():
     return [line for line in out.split() if line]
 
 
+def issue_contributors():
+    out = subprocess.run(
+        [
+            "gh",
+            "api",
+            f"repos/{REPO}/issues?state=all&per_page=100",
+            "--paginate",
+            "--jq",
+            '.[] | select(has("pull_request") | not) '
+            '| select(.user.type=="User") | .user.login',
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return [line for line in out.split() if line]
+
+
 def avatar_data_uri(login):
     req = urllib.request.Request(
         f"https://github.com/{login}.png?size={SIZE * 2}",
@@ -57,14 +75,15 @@ def round_svg(uri):
 
 def main():
     ranked = [login for login in contributors() if login.lower() != "niko"]
+    issue_logins = [login for login in issue_contributors() if login.lower() != "niko"]
     pr_contributor = os.environ.get("CONTRIBUTOR_LOGIN", "").strip()
     extra = (
         [pr_contributor]
         if pr_contributor and pr_contributor.lower() != "niko"
         else []
     )
-    logins = list(dict.fromkeys(ranked + PINNED + extra))
-    shown = list(dict.fromkeys(ranked[:MAX] + PINNED + extra))
+    logins = list(dict.fromkeys(ranked + PINNED + issue_logins + extra))
+    shown = list(dict.fromkeys(ranked[:MAX] + PINNED + issue_logins + extra))
     rest = len(logins) - len(shown)
 
     os.makedirs(AVATAR_DIR, exist_ok=True)
