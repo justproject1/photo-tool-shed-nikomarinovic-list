@@ -19,7 +19,7 @@ jobs:
   notify:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'startup_failure'
+      github.event.workflow_run.conclusion != 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Ask maintainer to review
@@ -30,6 +30,7 @@ jobs:
           PR_NUMBER: ${{ inputs.pull_number }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
+          OWNER_LOGIN: ${{ github.repository_owner }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
@@ -48,11 +49,25 @@ jobs:
 
           while IFS= read -r PR_NUMBER; do
             [ -n "$PR_NUMBER" ] || continue
+            gh api "repos/$REPO/issues/$PR_NUMBER/labels" --method POST -f 'labels[]=new resource' >/dev/null
+            gh api "repos/$REPO/issues/$PR_NUMBER/assignees" --method POST -f "assignees[]=$OWNER_LOGIN" >/dev/null
+
+            REPORT_STATUS="$(gh api "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" --paginate --jq '.[] | select(.body | contains("<!-- awesome-links-pr-check -->")) | if (.body | contains("**Result: approved.**")) then "approved" else "needs-action" end' | tail -n 1)"
+            if [ "$REPORT_STATUS" = "needs-action" ]; then
+              echo "The PR checker already posted findings for PR #$PR_NUMBER."
+              continue
+            fi
+
             COMMENT_ID="$(gh api "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" --paginate --jq '.[] | select(.body | contains("<!-- awesome-links-pr-fallback -->")) | .id' | tail -n 1)"
+            if [ "$REPORT_STATUS" = "approved" ]; then
+              MESSAGE="Automated checks passed, but the bot could not complete the squash merge. @nikomarinovic, please merge this PR manually."
+            else
+              MESSAGE="The automated PR checker could not complete, so it did not validate or merge this pull request. @nikomarinovic, please review it manually."
+            fi
             BODY="<!-- awesome-links-pr-fallback -->
           ### Maintainer review needed
 
-          The automated PR checker could not start, so it did not validate or merge this pull request. @nikomarinovic, please review it manually.
+          $MESSAGE
 
           ${RUN_URL:+Workflow run: $RUN_URL}"
             if [ -n "$COMMENT_ID" ]; then
