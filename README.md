@@ -476,6 +476,7 @@
 - [Haptyk](https://haptyk.com) — velocity-sensitive mechanical keyboard sounds for MacBook, a Klack alternative for Mac.
 - [HomeByMe](https://home.by.me) — home design and planning tool.
 - [DebutPin](https://debutpin.com) — Free launch platform for indie makers to ship products, get voted, and collect permanent pins.
+- [DeedArc Bridging Finance Calculator](https://deedarc.com/quote/) — Free calculator for UK limited companies to estimate net proceeds, borrowing costs and possible repayment gaps for short-term property finance.
 
 ---
 
@@ -514,6 +515,7 @@
   <a href="https://github.com/tumingke0"><img src=".github/avatars/tumingke0.svg" width="64" height="64" alt="tumingke0" title="tumingke0" /></a>
   <a href="https://github.com/seifip"><img src=".github/avatars/seifip.svg" width="64" height="64" alt="seifip" title="seifip" /></a>
   <a href="https://github.com/happynocode"><img src=".github/avatars/happynocode.svg" width="64" height="64" alt="happynocode" title="happynocode" /></a>
+  <a href="https://github.com/akii-technologies"><img src=".github/avatars/akii-technologies.svg" width="64" height="64" alt="akii-technologies" title="akii-technologies" /></a>
 </p>
 <!-- CONTRIBUTORS:END -->
 
